@@ -9,14 +9,14 @@ LEGACY_OUT=""
 IMAGE_PATH=""
 CONFIG_OUT=""
 FRAG_FILE=""
-VARIANT="sukisu-nova"
+VARIANT="sukisu-nova-susfs"
 OUT_DIR=""
 
 usage() {
   cat <<'EOF'
 Usage:
   scripts/verify.sh --static
-  scripts/verify.sh --post-build --kernel-ws <dir> --legacy-out <dir> --image <Image> --config <.config> --fragment <frag> --variant <sukisu-nova|vanilla> --out-dir <dir>
+  scripts/verify.sh --post-build --kernel-ws <dir> --legacy-out <dir> --image <Image> --config <.config> --fragment <frag> --variant <sukisu-nova-susfs|vanilla> --out-dir <dir>
 EOF
 }
 
@@ -94,14 +94,18 @@ PY
     python3 "$REPO_ROOT/patches/verify_fragment.py" "$FRAG_FILE" --config "$CONFIG_OUT"
   fi
 
-  if [ "$VARIANT" = "sukisu-nova" ]; then
+  if [ "$VARIANT" = "sukisu-nova-susfs" ]; then
     grep -qx 'CONFIG_KSU=y' "$CONFIG_OUT" || { echo "ERROR: CONFIG_KSU=y missing from .config" >&2; exit 1; }
+    grep -qx 'CONFIG_KSU_SUSFS=y' "$CONFIG_OUT" || { echo "ERROR: CONFIG_KSU_SUSFS=y missing from .config" >&2; exit 1; }
     grep -qx 'CONFIG_KPM=y' "$CONFIG_OUT" || echo "[!] CONFIG_KPM=y not set; SukiSU KPM features disabled"
     KSU_PKG_STRINGS="$(grep -ac 'com.sukisu.nova' "$IMAGE_PATH" || true)"
     KSU_FULL_STRINGS="$(grep -ac 'SukiSU-Nova' "$IMAGE_PATH" || true)"
+    SUSFS_STRINGS="$(grep -ac 'susfs' "$IMAGE_PATH" || true)"
     echo "[+] Verified SukiSU-Nova package strings in built Image: $KSU_PKG_STRINGS (full-version strings: $KSU_FULL_STRINGS)"
+    echo "[+] Verified SUSFS strings in built Image: $SUSFS_STRINGS"
     [ "${KSU_PKG_STRINGS:-0}" -gt 0 ] || { echo "ERROR: No SukiSU-Nova package strings found in built Image!" >&2; exit 1; }
     [ "${KSU_FULL_STRINGS:-0}" -gt 0 ] || { echo "ERROR: No SukiSU-Nova full version string found in built Image!" >&2; exit 1; }
+    [ "${SUSFS_STRINGS:-0}" -gt 0 ] || { echo "ERROR: No SUSFS strings found in built Image!" >&2; exit 1; }
   fi
 
   bash "$REPO_ROOT/scripts/abi_gate.sh" "$KERNEL_WS" "$OUT_DIR/build-reports" "${LEGACY_OUT:-$KERNEL_WS/out}"
