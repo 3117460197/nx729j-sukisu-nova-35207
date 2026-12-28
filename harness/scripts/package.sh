@@ -11,7 +11,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE_PATH=""
 OUT_DIR=""
 KERNEL_FULL_VER=""
-VARIANT="sukisu-nova"
+VARIANT="sukisu-nova-susfs"
 OS_PATCH_LEVEL="2024-11"
 KSU_VERSION=""
 KSU_TAG=""
@@ -46,13 +46,13 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 case "$VARIANT" in
-  sukisu-nova) TAG_SUFFIX="SUKISU_NOVA" ;;
+  sukisu-nova-susfs) TAG_SUFFIX="SUKISU_NOVA_SUSFS" ;;
   vanilla)     TAG_SUFFIX="Vanilla" ;;
   *)          TAG_SUFFIX="$VARIANT" ;;
 esac
 
-if [ "$VARIANT" = "sukisu-nova" ]; then
-  ZIP_NAME="AK3_NX729J_SukiSU_Nova_${KSU_VERSION:-35207}-${KSU_UAPI_VERSION:-7}_${KERNEL_FULL_VER}.zip"
+if [ "$VARIANT" = "sukisu-nova-susfs" ]; then
+  ZIP_NAME="AK3_NX729J_SukiSU_Nova_${KSU_VERSION:-35207}-${KSU_UAPI_VERSION:-7}_SUSFS_${KERNEL_FULL_VER}.zip"
 else
   ZIP_NAME="AK3_NX729J_Android13_${KERNEL_FULL_VER}_${TAG_SUFFIX}.zip"
 fi
@@ -66,8 +66,9 @@ cp "$IMAGE_PATH" "$WORK/ak3/Image"
   echo "Device   : Nubia RedMagic 8 Pro (NX729J / SM8550 / kalama)"
   echo "Kernel   : ${KERNEL_FULL_VER}-android13 (${OS_PATCH_LEVEL}, 4K GKI)"
   echo "Variant  : ${TAG_SUFFIX}"
-  if [ "$VARIANT" = "sukisu-nova" ]; then
-    echo "SukiSU   : Nova ${KSU_TAG:-v3.0.0} (code ${KSU_VERSION:-35207}, UAPI v${KSU_UAPI_VERSION:-7}, built-in)"
+  if [ "$VARIANT" = "sukisu-nova-susfs" ]; then
+    echo "SukiSU   : Nova ${KSU_TAG:-v3.0.0} builtin (code ${KSU_VERSION:-35207}, UAPI v${KSU_UAPI_VERSION:-7})"
+    echo "SUSFS    : ${SUSFS_VERSION:-v2.4.0} (inline KSU hooks, SUS_PATH/SUS_MOUNT/SUS_KSTAT/SPOOF_UNAME/OPEN_REDIRECT/SUS_MAP)"
   else
     echo "Root     : None (Vanilla GKI)"
   fi
