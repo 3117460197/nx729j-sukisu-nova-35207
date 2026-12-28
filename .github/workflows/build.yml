@@ -1,4 +1,4 @@
-name: Build NX729J SukiSU-Nova 35207-7 AnyKernel3
+name: Build NX729J SukiSU-Nova 35207-7 + SUSFS AnyKernel3
 
 on:
   workflow_dispatch:
@@ -19,11 +19,14 @@ concurrency:
 env:
   UPSTREAM_KERNEL_REPO: Only7rb-coder/android_kernel_nubia_NX729J_KernelSU-Next_SUSFS
   UPSTREAM_KERNEL_COMMIT: ad09be34a5ca720b66a291a7fe534d2c937284bc
-  SUKISU_NOVA_COMMIT: 4d2be92086794b33afad813e7e032dab99a97623
+  SUKISU_SOURCE_REPO: https://git.nya.shirkneko.top:20003/shirkneko/SukiSU.git
+  SUKISU_BRANCH: builtin
+  SUKISU_NOVA_COMMIT: c776d8abddc2e67a4cfed5f2b6acff0f6869ada1
+  SUSFS_BASE_COMMIT: 938c1b80d8e361e5d0a42fcb2c34bb1769c24aad
 
 jobs:
   build:
-    name: NX729J / GKI 5.15.167 / SukiSU-Nova 35207-7
+    name: NX729J / GKI 5.15.167 / SukiSU-Nova 35207-7 / SUSFS 2.4.0
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -60,7 +63,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq bc bison build-essential ccache curl flex git jq libelf-dev libssl-dev lz4 perl python3 zip
 
-      - name: Assemble pinned NX729J + SukiSU-Nova tree
+      - name: Assemble pinned NX729J + SukiSU-Nova + SUSFS tree
         shell: bash
         run: |
           set -euo pipefail
@@ -74,6 +77,11 @@ jobs:
           cp -f "${GITHUB_WORKSPACE}/harness/scripts/verify.sh"     kernel-src/scripts/verify.sh
           cp -f "${GITHUB_WORKSPACE}/harness/anykernel3/anykernel.sh" kernel-src/anykernel3/anykernel.sh
           cp -f "${GITHUB_WORKSPACE}/harness/config/sukisu_nova.fragment" kernel-src/config/sukisu_nova.fragment
+          cp -rf "${GITHUB_WORKSPACE}/harness/susfs" kernel-src/susfs
+          cp -f "${GITHUB_WORKSPACE}/harness/patches/harden_susfs_fsnotify.py" kernel-src/patches/harden_susfs_fsnotify.py
+          cp -f "${GITHUB_WORKSPACE}/harness/patches/nova_selinux_hide_susfs_compat.py" kernel-src/patches/nova_selinux_hide_susfs_compat.py
+          echo "[*] SUSFS source: simonpunk/susfs4ksu gki-android13-5.15 @ ${SUSFS_BASE_COMMIT} + pershoot coexistence fixes"
+          echo "[*] SukiSU-Nova: ${SUKISU_SOURCE_REPO} @ ${SUKISU_NOVA_COMMIT} (${SUKISU_BRANCH})"
           chmod +x kernel-src/scripts/*.sh kernel-src/scripts/*.py kernel-src/patches/*.py kernel-src/anykernel3/anykernel.sh
 
       - name: Build, verify KMI/ABI, and package AnyKernel3
@@ -85,7 +93,7 @@ jobs:
           bash scripts/build.sh \
             --device NX729J \
             --patch-level 2024-11 \
-            --variant sukisu-nova \
+            --variant sukisu-nova-susfs \
             --ksu-commit "${SUKISU_NOVA_COMMIT}" \
             --ksu-uapi-version 7 \
             --build-boot-img true \
@@ -97,7 +105,7 @@ jobs:
         shell: bash
         run: |
           {
-            echo "## NX729J SukiSU-Nova 35207-7 build"
+            echo "## NX729J SukiSU-Nova 35207-7 + SUSFS 2.4.0 build"
             echo ""
             if [ -f dist/build_metadata.env ]; then
               echo '```ini'
@@ -137,7 +145,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: NX729J-SukiSU-Nova-35207-7-AnyKernel3
+          name: NX729J-SukiSU-Nova-35207-7-SUSFS-AnyKernel3
           path: dist/**
           retention-days: 7
 
