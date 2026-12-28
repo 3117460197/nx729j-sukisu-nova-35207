@@ -4,7 +4,7 @@
 
 ### AnyKernel setup
 properties() { '
-kernel.string=NX729J Android 13-15 GKI 5.15 (SukiSU-Nova 35207-7)
+kernel.string=NX729J Android 13-15 GKI 5.15 (SukiSU-Nova 35207-7 + SUSFS)
 do.devicecheck=0
 do.modules=0
 do.systemless=0
