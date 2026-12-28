@@ -1,0 +1,4 @@
+# SukiSU-Nova (built-in) configuration fragment for NX729J (android13-5.15).
+# Root solution: SukiSU-Nova manager 35207 / UAPI 7. SUSFS is not included in this build.
+CONFIG_KSU=y
+CONFIG_KPM=y
