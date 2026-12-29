@@ -36,6 +36,10 @@
 7. **Nova <-> SUSFS SELinux-hide 兼容**：官方 builtin 的 `ksu_selinux_hide_enabled` 为文件内 `static`，而 SUSFS 补丁在 `security/selinux/selinuxfs.c` 以 `extern` 引用它（会导致 vmlinux 链接失败）。`patches/nova_selinux_hide_susfs_compat.py` 把 `selinux_hide.c` 中的定义改为全局、`selinux_hide_arm64.c` 中的副本改为 `extern`；同时把 `security/selinux/{hooks,selinuxfs}.c` 中的 SUSFS UID 门从 `>= 10000` 收窄为 `>= 10000 && < 90000`（避免拦截 Android isolated/WebView sandbox 进程），并让 `selinux_hide.h` 的 `ksu_add_shit_to_list()` 忽略 `KSU_SEPOLICY_CMD_TYPE_STATE` 与 `KSU_SEPOLICY_CMD_TYPE_ATTR`（避免把现有系统域加入隐藏类型表）。
 8. **SUSFS 片段**：`config/sukisu_nova.fragment` 除 `CONFIG_KSU=y`、`CONFIG_KPM=y` 外，开启 `CONFIG_KSU_SUSFS_INLINE_HOOK`、`SUS_PATH`、`SUS_MOUNT`、`SUS_KSTAT`、`SPOOF_UNAME`、`ENABLE_LOG`、`HIDE_KSU_SUSFS_SYMBOLS`、`SPOOF_CMDLINE_OR_BOOTCONFIG`、`OPEN_REDIRECT`、`SUS_MAP`、`PRIORITY_UID_FILTER`。
 
+9. **隐藏内置 kernelsu 的 sysfs 节点（针对 Maple `path_quorum_existence`）**：官方 builtin 的 `block_modules` 参数权限为 `0440`，内核启动时由 `param_sysfs_builtin()` 为内置模块创建 `/sys/module/kernelsu/parameters/block_modules`，Maple 的多路路径仲裁（statx/open/目录项）会将其识别为 `path_quorum_confirmed:/sys/module/kernelsu`。`patches/nova_hide_sysfs_module.py` 做了两处修改：
+   - `kernel/feature/module_blacklist.c`：`module_param_cb(block_modules, ..., 0440)` → 权限 `0`（内核 `parse_args()` 不检查 `perm`，cmdline 的 `block_modules=` 仍可解析；`ksud` 只是据此不再列出“由 SukiSU 配置的屏蔽模块”这一调试明细）；
+   - `kernel/core/boot.c`：在 `kernelsu_init()` 末尾调用 `ksu_hide_sysfs_module_node()`，用 `kset_find_obj(module_kset, "kernelsu")` 找到旧的 kobject 后 `kobject_del()` + `kobject_put()` 移除（防御性，与 LKM 入口的 `kobject_del(&THIS_MODULE->mkobj.kobj)` 思路一致，但 built-in 没有 `THIS_MODULE`，所以按名字从 `module_kset` 查找）。
+
 ## 许可证
 
 上游工程与 SukiSU-Nova 内核代码均为 GPL；本工程仅包含适配后的构建脚本与补丁说明。
