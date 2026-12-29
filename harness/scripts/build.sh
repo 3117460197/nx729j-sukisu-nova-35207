@@ -258,6 +258,8 @@ PY
   python3 "$REPO_ROOT/patches/harden_susfs_fsnotify.py" "$COMMON"
   echo "[*] Applying SukiSU-Nova <-> SUSFS SELinux-hide compatibility fixes"
   python3 "$REPO_ROOT/patches/nova_selinux_hide_susfs_compat.py" "$COMMON" "$NOVA_DIR"
+  echo "[*] Hiding built-in kernelsu sysfs module directory (/sys/module/kernelsu)"
+  python3 "$REPO_ROOT/patches/nova_hide_sysfs_module.py" "$NOVA_DIR"
   if grep -q 'VMA_PAD_START(' fs/proc/task_mmu.c && ! grep -qE '#include <linux/pgsize_migration(_inline)?\.h>|define VMA_PAD_START' fs/proc/task_mmu.c; then
     sed -i '1a #ifndef VMA_PAD_START\n#define VMA_PAD_START(vma) ((vma)->vm_end)\n#endif' fs/proc/task_mmu.c
     echo "[+] Added VMA_PAD_START fallback in fs/proc/task_mmu.c"
