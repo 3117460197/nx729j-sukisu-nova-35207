@@ -80,6 +80,7 @@ jobs:
           cp -rf "${GITHUB_WORKSPACE}/harness/susfs" kernel-src/susfs
           cp -f "${GITHUB_WORKSPACE}/harness/patches/harden_susfs_fsnotify.py" kernel-src/patches/harden_susfs_fsnotify.py
           cp -f "${GITHUB_WORKSPACE}/harness/patches/nova_selinux_hide_susfs_compat.py" kernel-src/patches/nova_selinux_hide_susfs_compat.py
+          cp -f "${GITHUB_WORKSPACE}/harness/patches/nova_hide_sysfs_module.py" kernel-src/patches/nova_hide_sysfs_module.py
           echo "[*] SUSFS source: simonpunk/susfs4ksu gki-android13-5.15 @ ${SUSFS_BASE_COMMIT} + pershoot coexistence fixes"
           echo "[*] SukiSU-Nova: ${SUKISU_SOURCE_REPO} @ ${SUKISU_NOVA_COMMIT} (${SUKISU_BRANCH})"
           chmod +x kernel-src/scripts/*.sh kernel-src/scripts/*.py kernel-src/patches/*.py kernel-src/anykernel3/anykernel.sh
